@@ -119,9 +119,7 @@ impl Shape for Csv {
             .records(bytes)
             .collect::<Result<_, _>>()
             .map_err(refused)?;
-        let media = stream
-            .media_type()
-            .map_or_else(|| "text/csv".to_string(), str::to_string);
+        let media = stream.media_type().unwrap_or("text/csv");
         let header = match stream.media_type().and_then(|m| parameter(m, "header")) {
             Some(said) => said.eq_ignore_ascii_case("present"),
             None => reads_as_header(delimited, bytes, &records[0]),
@@ -137,7 +135,7 @@ impl Shape for Csv {
                 Part::new(
                     Some(name),
                     &bytes[record.range.clone()],
-                    Some(media.clone()),
+                    Some(media.to_owned()),
                 )
             })
             .collect();
@@ -268,10 +266,7 @@ mod tests {
         assert_eq!(by_media.map(Shape::technology), Some("csv"));
         let by_look = message::choose(&shapes, &stream(b"a,b\n1,2", None)).expect("held");
         assert_eq!(by_look.map(Shape::technology), Some("csv"));
-        assert!(
-            message::choose(&shapes, &stream(b"{}", None))
-                .expect("held")
-                .is_none()
-        );
+        let nothing = message::choose(&shapes, &stream(b"{}", None)).expect("held");
+        assert_eq!(nothing.map(Shape::technology), None);
     }
 }
