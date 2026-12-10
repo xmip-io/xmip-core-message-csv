@@ -15,7 +15,7 @@ path = "src/lib.rs"
 # and the Stream it shapes.
 message = { workspace = true }
 stream = { workspace = true }
-# A media type's parameters, and the multipart body, as MIME reads them.
+# A media type's parameters, as MIME reads them.
 codec = { workspace = true }
 
 [dev-dependencies]
